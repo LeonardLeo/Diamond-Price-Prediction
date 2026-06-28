@@ -1,0 +1,16 @@
+id: predicting-the-price-of-diamond
+name: Diamond Price Prediction
+competition_type: simple
+awards_medals: true
+prizes: null
+description: mlebench/competitions/predicting-the-price-of-diamond/description.md
+
+dataset:
+  answers: predicting-the-price-of-diamond/prepared/private/test.csv
+  sample_submission: predicting-the-price-of-diamond/prepared/public/sample_submission.csv
+
+grader:
+  name: R2 Score
+  grade_fn: "mlebench.competitions.predicting-the-price-of-diamond.grade:grade"
+
+preparer: "mlebench.competitions.predicting-the-price-of-diamond.prepare:prepare"
