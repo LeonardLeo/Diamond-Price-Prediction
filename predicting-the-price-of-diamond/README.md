@@ -17,11 +17,22 @@ The final feature set is:
 the training data and does not provide useful inference signal for the test rows.
 `id` is used only to align predictions back to the sample submission.
 
+## Baseline
+
+Model selection used 5-fold shuffled KFold with seed `42` and out-of-fold R2.
+The weakest useful reference points from that sweep were:
+
+- LinearRegression: `0.537666`
+- Ridge: `0.537666`
+- ElasticNet: `0.537671`
+
+Tree and boosting models clustered near `0.648`, which is the range the final
+model was chosen from.
+
 ## Validation
 
-Experiments use 5-fold shuffled KFold with seed `42` and out-of-fold R2. The
-experiment runner compares ten candidate regressors before tuning the strongest
-configured candidates.
+The experiment runner compares ten candidate regressors before tuning the
+strongest configured candidates.
 
 Default model comparison:
 
@@ -46,6 +57,11 @@ Tuning was then run for the top configured candidates. The selected model was:
 The tuned LightGBM and tuned GradientBoostingRegressor both reached `0.648157`,
 slightly below the selected histogram gradient boosting model.
 
+## Scores
+
+- Validation (5-fold OOF R2 on `public/train.csv`): `0.648220`
+- Final (private holdout R2): scored by Grade Golden in Studio, not computed in `train.py`
+
 ## Reproduction
 
 Run the final submission script with:
@@ -56,14 +72,9 @@ python train.py
 
 It writes only `submission/submission.csv`.
 
-To reproduce the experiment artifacts, install `requirements-experiments.txt`
-and run:
-
-```bash
-python experiments.py
-```
-
-Experiment outputs are written under `assets/experiments/`.
+Local development used a separate `experiments.py` script and
+`requirements-experiments.txt` to generate the comparison and tuning logs under
+`assets/experiments/`. Those files are not part of the submission upload.
 
 ## Limitations
 
