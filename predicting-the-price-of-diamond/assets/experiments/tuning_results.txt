@@ -1,0 +1,8 @@
+metric: r2
+cv_folds: 5
+tuned_model_limit: 3
+param_grids: {'gradient_boosting': {'learning_rate': [0.03, 0.05, 0.1], 'n_estimators': [100, 200], 'max_depth': [2, 3]}, 'lightgbm': {'num_leaves': [7, 15, 31], 'learning_rate': [0.02, 0.03, 0.05], 'n_estimators': [100, 200], 'min_child_samples': [50, 100]}, 'hist_gbrt': {'learning_rate': [0.03, 0.05, 0.1], 'max_iter': [100, 200], 'max_depth': [2, 3], 'min_samples_leaf': [50, 100]}}
+
+gradient_boosting_tuned: mean_fold_r2=0.648020, oof_r2=0.648157, best_params={'learning_rate': 0.1, 'max_depth': 2, 'n_estimators': 200}
+lightgbm_tuned: mean_fold_r2=0.648020, oof_r2=0.648157, best_params={'learning_rate': 0.03, 'min_child_samples': 100, 'n_estimators': 200, 'num_leaves': 7}
+hist_gbrt_tuned: mean_fold_r2=0.648088, oof_r2=0.648220, best_params={'learning_rate': 0.05, 'max_depth': 3, 'max_iter': 200, 'min_samples_leaf': 100}

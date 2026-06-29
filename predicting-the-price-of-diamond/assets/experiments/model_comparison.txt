@@ -1,0 +1,14 @@
+metric: r2
+cv_folds: 5
+phase: model_comparison
+
+1. gradient_boosting: 0.648143
+2. lightgbm: 0.648028
+3. hist_gbrt: 0.648013
+4. random_forest: 0.647989
+5. xgboost: 0.647984
+6. extra_trees: 0.647984
+7. catboost: 0.620328
+8. elasticnet: 0.537671
+9. ridge: 0.537666
+10. linear_regression: 0.537666
