@@ -18,6 +18,7 @@ folder in Cursor. The rules load automatically.
     DEPENDENCY_REFERENCE.md        Anchors, pins, and the verify-with-pip-check rule
     WORKFLOW.md                    Claim-to-submit reference
     TASK_NOTES.md                  Fill in per task BEFORE modeling
+    EDA_PLAYBOOK.md                Universal EDA checklist + per-modality playbooks
     submission/                    train.py writes submission.csv here
 
 ## How the rules load
