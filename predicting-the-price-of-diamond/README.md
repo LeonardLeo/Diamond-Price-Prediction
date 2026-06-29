@@ -1,53 +1,73 @@
-# TASK_TEMPLATE — how to use this with Cursor
+# Predicting the Price of Diamond
 
-Copy this whole folder fresh for each task you claim. Rename the copy to the task
-name, drop the prepared `public/` (and `private/`) data into it, and open the
-folder in Cursor. The rules load automatically.
+This solution trains a histogram gradient boosting regressor on the public
+diamond-bin features and writes `submission/submission.csv`.
 
-## What's here
+## Data and Features
 
-    .cursor/rules/        Auto-loaded Cursor rules (do not need to @-mention)
-      00-project-overview.mdc      always on  — what the project + deliverable are
-      01-golden-solution-rules.mdc always on  — hard rules / known rejection causes
-      02-train-py-constraints.mdc  train.py   — entry-point + modeling-floor rules
-      03-llm-conduct.mdc           always on  — keeps Cursor in assistant mode
-      04-writing-style.mdc         always on  — prose must not read AI-generated
-    PRE_SUBMISSION_CHECKLIST.md    Run every item before uploading
-    SELF_REVIEW_PROMPTS.md         Run the reviewer's own prompts on yourself first
-    atd-autoQC.md                  Project's attention-to-detail judge (run last)
-    DEPENDENCY_REFERENCE.md        Anchors, pins, and the verify-with-pip-check rule
-    WORKFLOW.md                    Claim-to-submit reference
-    TASK_NOTES.md                  Fill in per task BEFORE modeling
-    EDA_PLAYBOOK.md                Universal EDA checklist + per-modality playbooks
-    submission/                    train.py writes submission.csv here
+The script reads `public/train.csv`, `public/test.csv`, and
+`public/sample_submission.csv`. The target is `price`; scoring uses R2.
 
-## How the rules load
-- `.cursor/rules/*.mdc` with `alwaysApply: true` are included in Cursor's context
-  on every request in this folder — no action needed from you.
-- `02-train-py-constraints.mdc` is globbed to `train.py`, so it activates when
-  that file is in play.
-- The reference docs (checklist, dependency, workflow, notes) are NOT auto-loaded.
-  Pull them into a chat when you want them with `@PRE_SUBMISSION_CHECKLIST.md`,
-  `@DEPENDENCY_REFERENCE.md`, etc.
+The final feature set is:
 
-## Recommended per-task loop
-1. Copy the template, rename, add the prepared data.
-2. Open in Cursor. Fill in `TASK_NOTES.md` first — ask Cursor to interview you
-   from it rather than letting it guess.
-3. Build `train.py` with Cursor as assistant. It will ask before modeling
-   (strict mode). You make the calls.
-4. Before upload: `@PRE_SUBMISSION_CHECKLIST.md` and go through every item.
-   Then run the atd-autoQC prompt over `train.py` + `README.md`.
+- `carat_bin`
+- `quality_bin`
 
-## Keeping the rules current
-These files encode the project's rules as of your screenshots and the instruction
-PDF. The harness pins and workflow are explicitly described as moving targets
-(e.g. the #12359 dependency migration, the shift into Studio). When leadership
-posts an update in Slack, edit the relevant `.mdc` / reference file so Cursor
-never works from a stale rule. Treat #mle_announcements as the source of truth
-over these files where they disagree.
+`measurement_flag` is dropped during preprocessing. It is almost always zero in
+the training data and does not provide useful inference signal for the test rows.
+`id` is used only to align predictions back to the sample submission.
 
-## Reminder on ownership
-Strict mode is deliberate. The project off-boards for LLM slop and for "the LLM
-suggested it" as a defense. These files make Cursor a sharp assistant, not a
-driver. Every decision is still yours to make and defend.
+## Validation
+
+Experiments use 5-fold shuffled KFold with seed `42` and out-of-fold R2. The
+experiment runner compares ten candidate regressors before tuning the strongest
+configured candidates.
+
+Default model comparison:
+
+- GradientBoostingRegressor: `0.648143`
+- LightGBM: `0.648028`
+- HistGradientBoostingRegressor: `0.648013`
+- RandomForestRegressor: `0.647989`
+- XGBoost: `0.647984`
+- ExtraTreesRegressor: `0.647984`
+- CatBoost: `0.620328`
+- ElasticNet: `0.537671`
+- Ridge: `0.537666`
+- LinearRegression: `0.537666`
+
+Tuning was then run for the top configured candidates. The selected model was:
+
+- `HistGradientBoostingRegressor`
+- OOF R2: `0.648220`
+- Params: `learning_rate=0.05`, `max_depth=3`, `max_iter=200`,
+  `min_samples_leaf=100`
+
+The tuned LightGBM and tuned GradientBoostingRegressor both reached `0.648157`,
+slightly below the selected histogram gradient boosting model.
+
+## Reproduction
+
+Run the final submission script with:
+
+```bash
+python train.py
+```
+
+It writes only `submission/submission.csv`.
+
+To reproduce the experiment artifacts, install `requirements-experiments.txt`
+and run:
+
+```bash
+python experiments.py
+```
+
+Experiment outputs are written under `assets/experiments/`.
+
+## Limitations
+
+The public features are coarse bins, so several tree models converge to nearly
+the same validation score. The chosen model is the best measured OOF result from
+the current experiment suite, but the margin over tuned LightGBM and tuned
+GradientBoostingRegressor is small.
