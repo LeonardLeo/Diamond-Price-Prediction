@@ -60,7 +60,6 @@ slightly below the selected histogram gradient boosting model.
 ## Scores
 
 - Validation (5-fold OOF R2 on `public/train.csv`): `0.648220`
-- Final (private holdout R2): scored by Grade Golden in Studio, not computed in `train.py`
 
 ## Reproduction
 
