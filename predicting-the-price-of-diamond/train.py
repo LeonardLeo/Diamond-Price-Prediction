@@ -38,7 +38,7 @@ def main() -> None:
     )
     model.fit(X_train, y_train)
 
-    prices = model.predict(X_test).round().astype(float)
+    prices = model.predict(X_test).astype(float)
     submission = build_submission(sample, test, prices)
 
     output_dir = Path("submission")

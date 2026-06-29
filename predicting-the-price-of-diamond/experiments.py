@@ -215,7 +215,7 @@ def timed_candidate_fit_predict(
         fitted_model.fit(X, y, cat_features=FEATURE_COLS)
     else:
         fitted_model.fit(X, y)
-    predictions = np.round(fitted_model.predict(X_test)).astype(float)
+    predictions = fitted_model.predict(X_test).astype(float)
     return predictions, time.perf_counter() - start
 
 
@@ -324,7 +324,7 @@ def run_experiments(
         f"best_default_oof_r2: {default_best_r2}\n"
         f"best_params: {winner_params}\n"
         f"fit_predict_seconds: {fit_predict_seconds:.4f}\n"
-        "predictions_rounded: integer\n"
+        "predictions_precision: full\n"
         f"predictions: {output_dir / 'test_predictions.csv'}\n",
     )
 
