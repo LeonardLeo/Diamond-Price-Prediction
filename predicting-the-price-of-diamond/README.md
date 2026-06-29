@@ -68,6 +68,6 @@ Experiment outputs are written under `assets/experiments/`.
 ## Limitations
 
 The public features are coarse bins, so several tree models converge to nearly
-the same validation score. The chosen model is the best measured OOF result from
+the same validation score. The chosen model is the best measured out-of-fold result from
 the current experiment suite, but the margin over tuned LightGBM and tuned
 GradientBoostingRegressor is small.
