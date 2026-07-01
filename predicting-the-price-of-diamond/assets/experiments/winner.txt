@@ -1,9 +1,9 @@
-winner: hist_gbrt_tuned
+winner: gradient_boosting_tuned
 source: tuned_candidate
-selection_r2: 0.6482204132620596
+selection_r2: 0.6482489960557635
 best_default_model: gradient_boosting
 best_default_oof_r2: 0.6481434502579788
-best_params: {'learning_rate': 0.05, 'max_depth': 3, 'max_iter': 200, 'min_samples_leaf': 100}
-fit_predict_seconds: 0.2791
+best_params: {'subsample': 0.85, 'n_estimators': 200, 'min_samples_leaf': 100, 'max_depth': 2, 'learning_rate': 0.08}
+fit_predict_seconds: 1.1035
 predictions_precision: full
 predictions: assets\experiments\test_predictions.csv

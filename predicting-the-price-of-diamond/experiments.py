@@ -16,7 +16,7 @@ from sklearn.ensemble import (
 )
 from sklearn.linear_model import ElasticNet, LinearRegression, Ridge
 from sklearn.metrics import r2_score
-from sklearn.model_selection import GridSearchCV, KFold
+from sklearn.model_selection import KFold, RandomizedSearchCV
 
 from diamond_pipeline import (
     DROPPED_FEATURES,
@@ -30,23 +30,29 @@ from diamond_pipeline import (
 
 N_FOLDS = 5
 TUNED_MODEL_LIMIT = 3
+N_SEARCH_ITER = 50
 PARAM_GRIDS = {
     "gradient_boosting": {
-        "learning_rate": [0.03, 0.05, 0.1],
-        "n_estimators": [100, 200],
-        "max_depth": [2, 3],
+        "learning_rate": [0.01, 0.03, 0.05, 0.08, 0.1],
+        "n_estimators": [100, 200, 300],
+        "max_depth": [2, 3, 4],
+        "min_samples_leaf": [20, 50, 100],
+        "subsample": [0.7, 0.85, 1.0],
     },
     "lightgbm": {
-        "num_leaves": [7, 15, 31],
-        "learning_rate": [0.02, 0.03, 0.05],
-        "n_estimators": [100, 200],
-        "min_child_samples": [50, 100],
+        "num_leaves": [7, 15, 31, 63],
+        "learning_rate": [0.01, 0.02, 0.03, 0.05, 0.08],
+        "n_estimators": [100, 200, 300, 400],
+        "min_child_samples": [20, 50, 100],
+        "subsample": [0.7, 0.85, 1.0],
+        "reg_lambda": [0.0, 0.1, 1.0],
     },
     "hist_gbrt": {
-        "learning_rate": [0.03, 0.05, 0.1],
-        "max_iter": [100, 200],
-        "max_depth": [2, 3],
-        "min_samples_leaf": [50, 100],
+        "learning_rate": [0.01, 0.03, 0.05, 0.08, 0.1],
+        "max_iter": [100, 200, 300, 400],
+        "max_depth": [2, 3, 4, 5],
+        "min_samples_leaf": [20, 50, 100, 150],
+        "l2_regularization": [0.0, 0.1, 1.0],
     },
 }
 
@@ -190,14 +196,16 @@ def tune_model(
     model: object,
     X: pd.DataFrame,
     y: pd.Series,
-) -> GridSearchCV:
+) -> RandomizedSearchCV:
     kf = KFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
-    search = GridSearchCV(
+    search = RandomizedSearchCV(
         model,
         PARAM_GRIDS[name],
+        n_iter=N_SEARCH_ITER,
         scoring="r2",
         cv=kf,
-        n_jobs=-1,
+        random_state=SEED,
+        n_jobs=1,
     )
     search.fit(X, y)
     return search
@@ -277,6 +285,8 @@ def run_experiments(
     tuning_lines = [
         "metric: r2",
         f"cv_folds: {N_FOLDS}",
+        f"search: RandomizedSearchCV",
+        f"search_iter: {N_SEARCH_ITER}",
         f"tuned_model_limit: {TUNED_MODEL_LIMIT}",
         f"param_grids: {PARAM_GRIDS}",
         "",
