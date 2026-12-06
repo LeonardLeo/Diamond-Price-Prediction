@@ -52,6 +52,14 @@ The [recorded run](https://github.com/LeonardLeo/Diamond-Price-Prediction/action
 
 The supplementary grouped stress test holds out entire carat/quality cells, rather than randomly withholding rows from those cells. This evaluates how the fixed reference models extrapolate to previously unseen combinations. It also reads the generated submission from disk and checks every ID in sample-submission order and every prediction for finiteness.
 
+| Fixed model | Cell-disjoint out-of-fold R² | MAE |
+| --- | ---: | ---: |
+| Constant mean | −0.042613 | 3,133.20 |
+| Shrunk cell mean | 0.618246 | 1,445.19 |
+| Histogram gradient boosting | 0.635022 | 1,428.39 |
+
+The [stress-test execution](https://github.com/LeonardLeo/Diamond-Price-Prediction/actions/runs/47708004216) passed six automated tests and confirmed all 4,000 persisted predictions are finite and follow the exact sample ID order. Boosting performs slightly better than the conditional mean when entire feature combinations are withheld.
+
 The actual test file contains no unseen cells, so this stress experiment is not a replacement for the primary five-fold comparison.
 
 ## Scope
