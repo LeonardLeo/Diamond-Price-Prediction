@@ -12,8 +12,9 @@ Diamonds with the same released feature values can have quite different prices. 
 
 ```bash
 python -m pip install -r requirements-validation.txt
-python -m unittest -v test_audit
+python -m unittest -v test_audit test_stress
 python audit.py
+python stress_test.py
 ```
 
 The script uses only the supplied `predicting-the-price-of-diamond/public/` CSV files. It validates the schema, unique IDs, feature values, target placement and submission alignment. Six fixed model configurations are evaluated using the same five shuffled regression folds (KFold, seed 42). Model fitting and cell mean estimates occur within each training fold. The resulting pooled R², MAE, RMSE and individual fold metrics are recorded alongside cell counts and carat-band residual summaries.
@@ -46,6 +47,12 @@ The [recorded run](https://github.com/LeonardLeo/Diamond-Price-Prediction/action
 - `results/carat_band_errors.csv`: out-of-fold error slices.
 - `results/model_comparison.png` and `results/carat_band_errors.png`: evaluation charts.
 - `results/submission.csv`: aligned finite predictions for every released test ID.
+
+## Unseen feature combinations
+
+The supplementary grouped stress test holds out entire carat/quality cells, rather than randomly withholding rows from those cells. This evaluates how the fixed reference models extrapolate to previously unseen combinations. It also reads the generated submission from disk and checks every ID in sample-submission order and every prediction for finiteness.
+
+The actual test file contains no unseen cells, so this stress experiment is not a replacement for the primary five-fold comparison.
 
 ## Scope
 
