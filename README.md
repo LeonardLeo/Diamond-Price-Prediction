@@ -20,6 +20,25 @@ The script uses only the supplied `predicting-the-price-of-diamond/public/` CSV 
 
 The existing competition submission and original experiment records remain intact. The new submission is written separately in `results/` and is not represented as a leaderboard or hidden-test score.
 
+## Verified results
+
+The source contains 16,000 labelled training rows and 4,000 test rows. There are only 40 observed carat/quality combinations; every test row belongs to a combination already seen in training. The measurement flag is set for only three training records and no test records.
+
+| Model | Pooled OOF R² | MAE | RMSE |
+| --- | ---: | ---: | ---: |
+| Constant training mean | −0.000142 | 3,046.48 | 4,021.85 |
+| Cell mean | 0.647984 | 1,394.92 | 2,386.03 |
+| Cell mean, shrinkage 10 | 0.648016 | 1,394.68 | 2,385.92 |
+| Cell mean, shrinkage 50 | 0.648077 | 1,394.14 | 2,385.72 |
+| Histogram gradient boosting | 0.648220 | 1,396.58 | 2,385.23 |
+| Histogram gradient boosting + flag | 0.648220 | 1,396.58 | 2,385.23 |
+
+![Out-of-fold regression comparison](docs/model-comparison.svg)
+
+The original boosted model is retained: it has the strongest pooled R², although its margin over the shrunk cell mean is approximately 0.000144. The latter has slightly lower MAE, demonstrating how the preferred method depends on the scoring objective. Including the flag produced identical measured scores. These results support a simpler explanation of the performance plateau: the released features leave substantial price variation within the same cells.
+
+The [recorded run](https://github.com/LeonardLeo/Diamond-Price-Prediction/actions/runs/47703020023) passed the four automated tests, evaluated every training record out of fold and produced an aligned submission for all 4,000 test IDs.
+
 ## Outputs
 
 - `results/metrics.json`: data provenance and model comparison.
