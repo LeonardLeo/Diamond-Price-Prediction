@@ -2,7 +2,7 @@
 
 A regression investigation using the released diamond dataset, where the available measurements have been reduced to ordinal carat and quality bands plus a binary measurement flag. The objective is to predict the recorded price while respecting the restricted feature set.
 
-The [original competition-style implementation](predicting-the-price-of-diamond/README.md) compares ten regression methods and records a tuned histogram gradient boosting model. The redevelopment adds a reproducible comparison with a simpler conditional-mean estimator and assesses errors across feature bands.
+The [competition-style experiment](predicting-the-price-of-diamond/README.md) compares ten regression methods, including a tuned histogram gradient boosting model. I also compare the boosted model with a simpler conditional-mean estimator and examine errors across feature bands.
 
 ## Why the additional analysis matters
 
@@ -19,7 +19,7 @@ python stress_test.py
 
 The script uses only the supplied `predicting-the-price-of-diamond/public/` CSV files. It validates the schema, unique IDs, feature values, target placement and submission alignment. Six fixed model configurations are evaluated using the same five shuffled regression folds (KFold, seed 42). Model fitting and cell mean estimates occur within each training fold. The resulting pooled R², MAE, RMSE and individual fold metrics are recorded alongside cell counts and carat-band residual summaries.
 
-The existing competition submission and original experiment records remain intact. The new submission is written separately in `results/` and is not represented as a leaderboard or hidden-test score.
+The competition submission and experiment records are included in the repository. The locally generated submission is written to `results/`; no leaderboard or hidden-test score is reported.
 
 ## Verified results
 
@@ -36,7 +36,7 @@ The source contains 16,000 labelled training rows and 4,000 test rows. There are
 
 ![Out-of-fold regression comparison](docs/model-comparison.svg)
 
-The original boosted model is retained: it has the strongest pooled R², although its margin over the shrunk cell mean is approximately 0.000144. The latter has slightly lower MAE, demonstrating how the preferred method depends on the scoring objective. Including the flag produced identical measured scores. These results support a simpler explanation of the performance plateau: the released features leave substantial price variation within the same cells.
+The boosted model has the strongest pooled R², although its margin over the shrunk cell mean is approximately 0.000144. The latter has slightly lower MAE, demonstrating how the preferred method depends on the scoring objective. Including the flag produced identical measured scores. These results support a simpler explanation of the performance plateau: the released features leave substantial price variation within the same cells.
 
 The [recorded run](https://github.com/LeonardLeo/Diamond-Price-Prediction/actions/runs/47703020023) passed the four automated tests, evaluated every training record out of fold and produced an aligned submission for all 4,000 test IDs.
 
@@ -64,4 +64,4 @@ The actual test file contains no unseen cells, so this stress experiment is not 
 
 ## Scope
 
-The training corpus has already been examined in the earlier work, so the new comparison is exploratory rather than an independent external evaluation. The source describes target price without establishing a currency; values are reported in the dataset's target units. The feature bins are intentionally coarse and the resulting model is not a professional diamond valuation service.
+The comparison uses a previously examined training corpus and is exploratory rather than an independent external evaluation. The source describes target price without establishing a currency; values are reported in the dataset's target units. The feature bins are intentionally coarse and the resulting model is not a professional diamond valuation service.
