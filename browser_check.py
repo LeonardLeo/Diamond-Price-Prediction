@@ -29,6 +29,8 @@ with sync_playwright() as p:
                 page.locator("#carat").select_option(str(d["cells"][-1]["carat"]))
                 page.locator("#quality").select_option(str(d["cells"][-1]["quality"]))
                 expect(page.locator("#cell-numbers")).to_contain_text(f'{d["cells"][-1]["n"]:,}')
+                expect(page.locator("#peer-table tr")).to_have_count(2)
+                expect(page.locator("#peer-table")).to_contain_text("Q1 (selected)")
                 if device=="mobile":page.locator("#grid-details summary").click()
             if view=="models":
                 expect(page.locator("#model-table tr")).to_have_count(3)
@@ -42,6 +44,8 @@ with sync_playwright() as p:
                 expect(page.locator("#coverage-table")).to_contain_text(f'{d["row"]["bands"]["0.9"]["coverage"]*100:.1f}%')
                 page.locator("#band-mode").select_option("group")
                 expect(page.locator("#carat-coverage-chart circle")).to_have_count(20)
+                labels=page.locator("#carat-coverage-chart text[text-anchor=middle]").evaluate_all("(els) => els.map(e => e.getBoundingClientRect().toJSON())")
+                assert all(a["right"]<=b["left"]+1 for a,b in zip(labels,labels[1:])),labels
                 page.locator("#coverage-details summary").click()
                 assert page.locator("#coverage-by-carat .barrow").count()==20
                 page.locator("#coverage-details summary").click()
