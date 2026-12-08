@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements-validation.txt
-      - run: python -m unittest -v test_audit test_stress
+      - run: python -m unittest -v test_audit test_stress test_price_lens
       - run: python audit.py
         env:
           OMP_NUM_THREADS: '2'
@@ -24,6 +24,13 @@ jobs:
         env:
           OMP_NUM_THREADS: '2'
           OPENBLAS_NUM_THREADS: '2'
+      - run: python price_lens.py
+        env:
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python browser_check.py
       - run: python review_charts.py
       - uses: actions/upload-artifact@v4
         with:
