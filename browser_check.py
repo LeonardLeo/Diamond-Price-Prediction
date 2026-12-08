@@ -21,6 +21,8 @@ with sync_playwright() as p:
                     assert not page.locator("#matrix").is_visible()
                     page.locator("#grid-details summary").click()
                 expect(page.locator("#matrix button")).to_have_count(40)
+                assert page.locator("#matrix").bounding_box()["height"]<530
+                assert page.locator("#matrix .matrix").count()==4
                 page.locator("#matrix button").nth(5).click()
                 expect(page.locator("#matrix button[aria-pressed=true]")).to_have_count(1)
                 page.locator("#cell-metric").select_option("spread")
@@ -39,6 +41,10 @@ with sync_playwright() as p:
                 page.locator("#level").select_option("0.9")
                 expect(page.locator("#coverage-table")).to_contain_text(f'{d["row"]["bands"]["0.9"]["coverage"]*100:.1f}%')
                 page.locator("#band-mode").select_option("group")
+                expect(page.locator("#carat-coverage-chart circle")).to_have_count(20)
+                page.locator("#coverage-details summary").click()
+                assert page.locator("#coverage-by-carat .barrow").count()==20
+                page.locator("#coverage-details summary").click()
                 page.locator("#level").select_option("0.8")
                 expect(page.locator("#coverage-table")).to_contain_text(f'{d["group"]["bands"]["0.8"]["coverage"]*100:.1f}%')
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), (device,view)
