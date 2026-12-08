@@ -1,19 +1,33 @@
-"""Validate README paths and rendered analytical images."""
+"""Check local documentation paths and generated visual assets."""
 from pathlib import Path
-import re,base64,xml.etree.ElementTree as ET
+from urllib.parse import unquote
+import re
 from PIL import Image
+
 root=Path(__file__).resolve().parent
-for path in re.findall(r"\]\(([^)]+)\)",(root/"README.md").read_text()):
-    if not path.startswith(("https://","http://","#")):assert (root/path).exists(),path
-ET.parse(root/"docs/model-comparison.svg")
+readme=(root/"README.md").read_text(encoding="utf-8")
+for target in re.findall(r"\]\(([^)]+)\)",readme):
+    if target.startswith(("https://","http://","#")):
+        continue
+    path=root/unquote(target.split("#",1)[0])
+    assert path.is_file(),target
+    if path.suffix.lower() in {".jpg",".jpeg",".png"}:
+        with Image.open(path) as img:
+            img.verify()
+
 for p in sorted((root/"results").glob("*.png")):
     with Image.open(p) as img:
         img.verify()
     with Image.open(p) as img:
         assert img.width>900 and img.height>500
-        img.thumbnail((950,650))
-        from io import BytesIO
-        buffer=BytesIO();img.convert("RGB").save(buffer,format="JPEG",quality=80)
-        data=base64.b64encode(buffer.getvalue()).decode()
-        for i in range(0,len(data),6000):print("CHART_"+p.stem+"_"+str(i//6000)+" "+data[i:i+6000])
+for device in ("desktop","mobile"):
+    for view in ("cells","models","bands"):
+        path=root/"docs/screenshots"/f"{device}-{view}.jpg"
+        generated=root/"results"/f"lens_{device}_{view}.jpg"
+        with Image.open(path) as img:
+            assert img.width==(1366 if device=="desktop" else 390),path
+            img.verify()
+        with Image.open(generated) as img:
+            img.verify()
+assert (root/"results/price_lens.html").is_file()
 print("Documentation and image checks passed")
